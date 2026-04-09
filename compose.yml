@@ -1,11 +1,14 @@
 name: 'notes-app'
 
 services:
-  app:
+  backend:    
     build:
       context: ./backend
       target: development
     pull_policy: never
+    depends_on:      
+      migrate:
+        condition: service_completed_successfully        
     image: notes-app:dev
     ports:
       - ${SERVER_PORT:-3000}:3000
@@ -13,5 +16,52 @@ services:
       SERVER_PORT: ${SERVER_PORT:-3000}
     volumes:
       - ./backend/src:/usr/src/app/src      
-      - ./backend/tsconfig.json:/usr/src/app/tsconfig.json
-      - ./backend/db:/usr/src/app/db      
+      - ./backend/tsconfig.json:/usr/src/app/tsconfig.json      
+
+  postgres:
+    image: postgres:18.3-alpine3.23
+    restart: always
+    environment:
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: notes-app
+    ports:
+      - ${DB_PORT:-5432}:5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d notes-app"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s      
+
+  migrate:        
+    image: notes-app:migrate    
+    build:
+      context: ./backend
+      target: development   
+    pull_policy: never
+    command: sh -c "npx typeorm-ts-node-commonjs migration:run -d db/data-source.ts"
+    volumes:
+      - ./backend/db:/usr/src/app/db
+    depends_on:
+      postgres:
+        condition: service_healthy  
+    environment:
+      POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
+
+  revert-migrate:    
+    image: notes-app:migrate
+    build:
+      context: ./backend
+      target: development
+    pull_policy: never
+    command: sh -c "npx typeorm-ts-node-commonjs migration:revert -d db/data-source.ts"
+    volumes:
+      - ./backend/db:/usr/src/app/db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
+    profiles:
+      - explicitly-enabled
