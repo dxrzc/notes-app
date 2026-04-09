@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
 
 export default new DataSource({
-    migrations: ['dist/db/migrations/*.js'],
+    migrations: ['./db/migrations/*.ts'],
     url: process.env.POSTGRES_URI,
     synchronize: false,
     type: 'postgres',
