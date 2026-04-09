@@ -6,6 +6,9 @@ services:
       context: ./backend
       target: development
     pull_policy: never
+    depends_on:      
+      migrate:
+        condition: service_completed_successfully        
     image: notes-app:dev
     ports:
       - ${SERVER_PORT:-3000}:3000
