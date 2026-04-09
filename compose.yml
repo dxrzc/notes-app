@@ -46,3 +46,20 @@ services:
         condition: service_healthy  
     environment:
       POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
+
+  revert-migrate:    
+    image: notes-app:migrate
+    build:
+      context: ./backend
+      target: development
+    pull_policy: never
+    command: sh -c "npx typeorm-ts-node-commonjs migration:revert -d db/data-source.ts"
+    volumes:
+      - ./backend/db:/usr/src/app/db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
+    profiles:
+      - explicitly-enabled
