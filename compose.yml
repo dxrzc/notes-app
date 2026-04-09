@@ -15,3 +15,11 @@ services:
       - ./backend/src:/usr/src/app/src      
       - ./backend/tsconfig.json:/usr/src/app/tsconfig.json
       - ./backend/db:/usr/src/app/db      
+
+  postgres:
+    image: postgres:18.3-alpine3.23
+    restart: always
+    environment:
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: notes-app
