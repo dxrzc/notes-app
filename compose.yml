@@ -1,7 +1,7 @@
 name: 'notes-app'
 
 services:
-  app:
+  backend:    
     build:
       context: ./backend
       target: development
