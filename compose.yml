@@ -16,8 +16,7 @@ services:
       SERVER_PORT: ${SERVER_PORT:-3000}
     volumes:
       - ./backend/src:/usr/src/app/src      
-      - ./backend/tsconfig.json:/usr/src/app/tsconfig.json
-      - ./backend/db:/usr/src/app/db      
+      - ./backend/tsconfig.json:/usr/src/app/tsconfig.json      
 
   postgres:
     image: postgres:18.3-alpine3.23
