@@ -1,7 +1,12 @@
 import { Module } from '@nestjs/common';
 import { HealthController } from './health/health.controller';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { configSchema } from './config/config.schema';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { IConfigs } from './config/interfaces/config.interface';
+import { UserEntity } from './users/entities/user.entity';
+import { NoteEntity } from './notes/entities/note.entity';
+import { CategoryEntity } from './categories/entities/category.entity';
 
 @Module({
     imports: [
@@ -14,6 +19,16 @@ import { configSchema } from './config/config.schema';
                 allowUnknown: true,
                 abortEarly: true,
             },
+        }),
+        TypeOrmModule.forRootAsync({
+            inject: [ConfigService],
+            useFactory: (configService: ConfigService<IConfigs, true>) => ({
+                type: 'postgres',
+                url: configService.get('POSTGRES_URI'),
+                entities: [UserEntity, NoteEntity, CategoryEntity],
+                autoLoadEntities: false,
+                synchronize: true,
+            }),
         }),
     ],
     controllers: [HealthController],
