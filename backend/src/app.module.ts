@@ -51,7 +51,7 @@ import { AuthModule } from './auth/auth.module';
                 url: configService.get('POSTGRES_URI'),
                 entities: [UserEntity, NoteEntity, CategoryEntity],
                 autoLoadEntities: false,
-                synchronize: true,
+                synchronize: false,
             }),
         }),
         UsersModule,
