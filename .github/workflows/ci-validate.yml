@@ -10,37 +10,37 @@ concurrency:
   cancel-in-progress: true        
 
 jobs: 
-#   linter-backend:
-#     name: ESLint
-#     runs-on: ubuntu-latest
-#     permissions:
-#       contents: read
-#       pull-requests: write
-#     steps:
-#       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-#       - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e
-#         with:
-#           node-version-file: '.nvmrc'
-#           cache-dependency-path: backend/package-lock.json
-#           cache: npm          
-#       - name: Install dependencies
-#         working-directory: backend
-#         run: npm ci  
-#       - uses: reviewdog/action-eslint@2fee6dd72a5419ff4113f694e2068d2a03bb35dd
-#         with:
-#           github_token: ${{ secrets.GITHUB_TOKEN }}
-#           reporter: github-pr-review 
-#           fail_level: warning
-#           filter_mode: nofilter
-#           eslint_flags: "{src,test}/**/*.ts"    
-#           workdir: backend
+  linter-backend:
+    name: ESLint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e
+        with:
+          node-version-file: '.nvmrc'
+          cache-dependency-path: backend/package-lock.json
+          cache: npm          
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci  
+      - uses: reviewdog/action-eslint@2fee6dd72a5419ff4113f694e2068d2a03bb35dd
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          reporter: github-pr-review 
+          fail_level: warning
+          filter_mode: nofilter
+          eslint_flags: "{src,test}/**/*.ts"    
+          workdir: backend
 
   integration-tests-backend:
     name: Integration Tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # needs: linter-backend
+    needs: linter-backend
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
