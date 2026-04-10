@@ -13,7 +13,7 @@ const config: Config = {
     globalSetup: '<rootDir>/test/integration/setup/global/setup.ts',
     globalTeardown: '<rootDir>/test/integration/setup/global/teardown.ts',
     setupFilesAfterEnv: ['<rootDir>/test/integration/setup/after-env/setup.ts'],
-    moduleNameMapper: { '^src/(.*)$': '<rootDir>/src/$1' },
+    moduleNameMapper: { '^src/(.*)$': '<rootDir>/src/$1', '^test/(.*)$': '<rootDir>/test/$1' },
 };
 
 export default config;
