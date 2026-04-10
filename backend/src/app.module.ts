@@ -1,5 +1,6 @@
 import {
     BadRequestException,
+    ClassSerializerInterceptor,
     InternalServerErrorException,
     Module,
     ValidationPipe,
@@ -13,7 +14,7 @@ import { UserEntity } from './users/entities/user.entity';
 import { NoteEntity } from './notes/entities/note.entity';
 import { CategoryEntity } from './categories/entities/category.entity';
 import { UsersModule } from './users/users.module';
-import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HashingModule } from './hashing/hashing.module';
@@ -37,6 +38,10 @@ import { HashingModule } from './hashing/hashing.module';
         {
             provide: APP_FILTER,
             useClass: AllExceptionsFilter,
+        },
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: ClassSerializerInterceptor,
         },
     ],
     imports: [
