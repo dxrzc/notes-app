@@ -7,4 +7,5 @@ export default async function () {
         .start();
     const connectionUri = psqlContainer.getConnectionUri();
     process.env.POSTGRES_URI = connectionUri;
+    globalThis.__DB_CONTAINER__ = psqlContainer;
 }
