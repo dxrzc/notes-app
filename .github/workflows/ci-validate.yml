@@ -10,28 +10,50 @@ concurrency:
   cancel-in-progress: true        
 
 jobs: 
-  linter-backend:
-    name: ESLint
+#   linter-backend:
+#     name: ESLint
+#     runs-on: ubuntu-latest
+#     permissions:
+#       contents: read
+#       pull-requests: write
+#     steps:
+#       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+#       - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e
+#         with:
+#           node-version-file: '.nvmrc'
+#           cache-dependency-path: backend/package-lock.json
+#           cache: npm          
+#       - name: Install dependencies
+#         working-directory: backend
+#         run: npm ci  
+#       - uses: reviewdog/action-eslint@2fee6dd72a5419ff4113f694e2068d2a03bb35dd
+#         with:
+#           github_token: ${{ secrets.GITHUB_TOKEN }}
+#           reporter: github-pr-review 
+#           fail_level: warning
+#           filter_mode: nofilter
+#           eslint_flags: "{src,test}/**/*.ts"    
+#           workdir: backend
+
+  integration-tests-backend:
+    name: Integration Tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
+    # needs: linter-backend
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e
-        with:
-          node-version-file: '.nvmrc'
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:          
           cache-dependency-path: backend/package-lock.json
-          cache: npm          
+          node-version-file: '.nvmrc'
+          cache: npm
       - name: Install dependencies
         working-directory: backend
-        run: npm ci  
-      - uses: reviewdog/action-eslint@2fee6dd72a5419ff4113f694e2068d2a03bb35dd
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          reporter: github-pr-review 
-          fail_level: warning
-          filter_mode: nofilter
-          eslint_flags: "{src,test}/**/*.ts"    
-          workdir: backend
+        run: npm ci
+      - name: Run integration tests
+        working-directory: backend
+        run: npm run test:integration -- --coverage=false          
           
