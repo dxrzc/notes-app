@@ -18,6 +18,7 @@ import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HashingModule } from './hashing/hashing.module';
+import { SeedModule } from './seed/seed.module';
 
 @Module({
     providers: [
@@ -67,6 +68,7 @@ import { HashingModule } from './hashing/hashing.module';
         }),
         UsersModule,
         AuthModule,
+        SeedModule,
         HashingModule,
     ],
     controllers: [HealthController],
