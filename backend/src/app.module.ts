@@ -7,8 +7,21 @@ import { IConfigs } from './config/interfaces/config.interface';
 import { UserEntity } from './users/entities/user.entity';
 import { NoteEntity } from './notes/entities/note.entity';
 import { CategoryEntity } from './categories/entities/category.entity';
+import { UsersModule } from './users/users.module';
+import { APP_PIPE } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
+    providers: [
+        {
+            provide: APP_PIPE,
+            useValue: new ValidationPipe({
+                forbidNonWhitelisted: true,
+                stopAtFirstError: true,
+                whitelist: true,
+            }),
+        },
+    ],
     imports: [
         ConfigModule.forRoot({
             isGlobal: true,
