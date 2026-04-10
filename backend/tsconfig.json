@@ -3,6 +3,7 @@
     "src/**/*",    
   ],
   "compilerOptions": {
+    "strict": true,
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,
