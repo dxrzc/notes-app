@@ -1,7 +1,7 @@
-dev\:backend:
+backend\:dev:
 	docker compose up --attach migrate --attach backend
 
-dev\:backend\:build:
+backend\:dev\:build:
 	docker compose up --attach migrate --attach backend	--build
 
 db\:migration\:revert:
