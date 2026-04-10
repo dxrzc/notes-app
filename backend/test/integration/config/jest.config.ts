@@ -6,10 +6,14 @@ const config: Config = {
     rootDir: process.cwd(),
     preset: 'ts-jest',
     testTimeout: 30000,
-    maxWorkers: 4,
+    maxWorkers: 1,
     collectCoverage: true,
     coverageDirectory: '<rootDir>/coverage/integration',
     coverageProvider: 'v8',
+    globalSetup: '<rootDir>/test/integration/setup/global/setup.ts',
+    globalTeardown: '<rootDir>/test/integration/setup/global/teardown.ts',
+    setupFilesAfterEnv: ['<rootDir>/test/integration/setup/after-env/setup.ts'],
+    moduleNameMapper: { '^src/(.*)$': '<rootDir>/src/$1' },
 };
 
 export default config;
