@@ -1,4 +1,9 @@
-import { Module } from '@nestjs/common';
+import {
+    BadRequestException,
+    InternalServerErrorException,
+    Module,
+    ValidationPipe,
+} from '@nestjs/common';
 import { HealthController } from './health/health.controller';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { configSchema } from './config/config.schema';
@@ -19,6 +24,12 @@ import { AuthModule } from './auth/auth.module';
                 forbidNonWhitelisted: true,
                 stopAtFirstError: true,
                 whitelist: true,
+                exceptionFactory: (errors) => {
+                    const constraints = errors.at(0)?.constraints;
+                    if (constraints && Object.keys(constraints).length > 0)
+                        throw new BadRequestException(Object.values(constraints).at(0));
+                    throw new InternalServerErrorException();
+                },
             }),
         },
     ],
@@ -43,8 +54,9 @@ import { AuthModule } from './auth/auth.module';
                 synchronize: true,
             }),
         }),
+        UsersModule,
+        AuthModule,
     ],
     controllers: [HealthController],
-    providers: [],
 })
 export class AppModule {}
