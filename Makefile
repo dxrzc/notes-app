@@ -1,7 +1,7 @@
-dev\:backend:
+backend\:dev:
 	docker compose up --attach migrate --attach backend
 
-dev\:backend\:build:
+backend\:dev\:build:
 	docker compose up --attach migrate --attach backend	--build
 
 db\:migration\:revert:
@@ -9,3 +9,6 @@ db\:migration\:revert:
 
 backend\:test\:integration:
 	cd backend && npm run test:integration
+
+backend\:test\:unit:
+	cd backend && npm run test:unit
