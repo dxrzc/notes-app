@@ -5,6 +5,7 @@ import { clearDatabase } from 'test/integration/utils/clear-database.util';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { testUtil } from 'test/integration/utils/test.util';
+import { UserDataGenerator } from 'src/seed/generators/user-data.generator';
 
 // POSTGRES_URI injected in global setup
 
@@ -19,6 +20,9 @@ beforeAll(async () => {
     // Client
     const client = request(app.getHttpServer());
     testUtil.client = client;
+
+    // Test util
+    testUtil.userSeed = testingModule.get(UserDataGenerator);
 });
 
 afterAll(async () => {
