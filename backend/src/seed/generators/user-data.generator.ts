@@ -5,22 +5,19 @@ import { AUTH_POLICY } from 'src/auth/policy/auth.policy';
 @Injectable()
 export class UserDataGenerator {
     get username(): string {
-        const minLength = AUTH_POLICY.USERNAME.MIN_LENGTH;
-        const maxLength = AUTH_POLICY.USERNAME.MAX_LENGTH;
-        const length = faker.number.int({ min: minLength, max: maxLength });
+        const { MIN_LENGTH, MAX_LENGTH, REGEX } = AUTH_POLICY.USERNAME;
         let username = '';
-        while (username.length < length) {
-            username += faker.string
-                .alphanumeric(length)
+        do {
+            username = faker.string
+                .alphanumeric(faker.number.int({ min: MIN_LENGTH, max: MAX_LENGTH }))
                 .toLowerCase()
                 .replace(/[^a-z0-9_]/g, '_');
-        }
-        username = username.slice(0, maxLength);
-        username = username.replace(/[^a-z0-9_]/g, '_');
-        if (username.length < minLength) {
-            username += 'user';
-        }
-        return username.slice(0, maxLength);
+        } while (
+            !REGEX.test(username) ||
+            username.length < MIN_LENGTH ||
+            username.length > MAX_LENGTH
+        );
+        return username;
     }
 
     get password(): string {
