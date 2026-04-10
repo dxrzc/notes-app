@@ -14,6 +14,7 @@ services:
       - ${SERVER_PORT:-3000}:3000
     environment:
       SERVER_PORT: ${SERVER_PORT:-3000}
+      POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
     volumes:
       - ./backend/src:/usr/src/app/src      
       - ./backend/tsconfig.json:/usr/src/app/tsconfig.json      
