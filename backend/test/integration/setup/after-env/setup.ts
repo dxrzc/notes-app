@@ -6,6 +6,7 @@ import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { testUtil } from 'test/integration/utils/test.util';
 import { UserDataGenerator } from 'src/seed/generators/user-data.generator';
+import { UserEntity } from 'src/users/entities/user.entity';
 
 // POSTGRES_URI injected in global setup
 
@@ -23,6 +24,7 @@ beforeAll(async () => {
 
     // Test util
     testUtil.userSeed = testingModule.get(UserDataGenerator);
+    testUtil.userRepository = testingModule.get(DataSource).getRepository(UserEntity);
 });
 
 afterAll(async () => {
