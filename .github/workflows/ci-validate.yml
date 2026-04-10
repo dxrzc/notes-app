@@ -55,5 +55,27 @@ jobs:
         run: npm ci
       - name: Run integration tests
         working-directory: backend
-        run: npm run test:integration -- --coverage=false          
+        run: npm run test:integration -- --coverage=false         
+        
+  unit-tests-backend:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    needs: linter-backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:          
+          cache-dependency-path: backend/package-lock.json
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Run unit tests
+        working-directory: backend
+        run: npm run test:unit -- --coverage=false                  
           
