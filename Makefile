@@ -9,3 +9,6 @@ db\:migration\:revert:
 
 backend\:test\:integration:
 	cd backend && npm run test:integration
+
+backend\:test\:unit:
+	cd backend && npm run test:unit
