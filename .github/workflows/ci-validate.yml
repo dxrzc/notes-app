@@ -34,4 +34,26 @@ jobs:
           filter_mode: nofilter
           eslint_flags: "{src,test}/**/*.ts"    
           workdir: backend
+
+  integration-tests-backend:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    needs: linter-backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:          
+          cache-dependency-path: backend/package-lock.json
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Run integration tests
+        working-directory: backend
+        run: npm run test:integration -- --coverage=false          
           

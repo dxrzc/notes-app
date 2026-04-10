@@ -1,6 +1,7 @@
 {
   "include": [
     "src/**/*",    
+    "test/**/*"
   ],
   "compilerOptions": {
     "strict": true,
@@ -24,6 +25,7 @@
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": false,
     "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false
+    "noFallthroughCasesInSwitch": false,
+    "types": ["node", "jest"]
   }
 }
