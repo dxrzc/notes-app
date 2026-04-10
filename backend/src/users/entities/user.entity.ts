@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import { CategoryEntity } from 'src/categories/entities/category.entity';
 import { NoteEntity } from 'src/notes/entities/note.entity';
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
@@ -10,6 +11,7 @@ export class UserEntity {
     @Column({ type: 'text' })
     username!: string;
 
+    @Exclude()
     @Column({ type: 'text' })
     password!: string;
 
