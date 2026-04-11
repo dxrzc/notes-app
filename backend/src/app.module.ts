@@ -15,6 +15,8 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HashingModule } from './hashing/hashing.module';
 import { SeedModule } from './seed/seed.module';
 import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config';
+import { NotesService } from './notes/notes.service';
+import { NotesModule } from './notes/notes.module';
 
 @Module({
     providers: [
@@ -33,10 +35,6 @@ import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config'
         {
             provide: APP_INTERCEPTOR,
             useClass: ClassSerializerInterceptor,
-        },
-        {
-            provide: APP_GUARD,
-            useClass: AuthGuard,
         },
         NotesService,
     ],
@@ -65,6 +63,7 @@ import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config'
         AuthModule,
         SeedModule,
         HashingModule,
+        NotesModule,
     ],
     controllers: [HealthController],
 })
