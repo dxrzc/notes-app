@@ -113,5 +113,15 @@ describe('CreateNoteDto', () => {
                 await expect(pipe.transform(data, metadata)).rejects.toThrow(BadRequestException);
             });
         });
+
+        describe('contains duplicate UUIDs', () => {
+            test('validation should fail', async () => {
+                const data = {
+                    ...noteData.noteInput,
+                    categoryIds: [validUuid, validUuid],
+                };
+                await expect(pipe.transform(data, metadata)).rejects.toThrow(BadRequestException);
+            });
+        });
     });
 });

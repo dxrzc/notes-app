@@ -1,4 +1,5 @@
 import {
+    ArrayUnique,
     IsArray,
     IsDefined,
     IsOptional,
@@ -23,6 +24,7 @@ export class CreateNoteDto {
 
     @IsArray()
     @IsUUID('4', { each: true })
+    @ArrayUnique()
     @IsOptional()
     categoryIds?: string[];
 }
