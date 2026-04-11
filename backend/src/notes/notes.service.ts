@@ -37,6 +37,18 @@ export class NotesService {
         await this.notesRepository.remove(note);
     }
 
+    async archiveNote(userId: string, noteId: string): Promise<NoteEntity> {
+        const note = await this.findUserNoteOrThrow(userId, noteId);
+        note.isArchived = true;
+        return await this.notesRepository.save(note);
+    }
+
+    async unarchiveNote(userId: string, noteId: string): Promise<NoteEntity> {
+        const note = await this.findUserNoteOrThrow(userId, noteId);
+        note.isArchived = false;
+        return await this.notesRepository.save(note);
+    }
+
     private async findUserNoteOrThrow(userId: string, noteId: string): Promise<NoteEntity> {
         const note = await this.notesRepository.findOne({
             where: { id: noteId, createdBy: userId },
