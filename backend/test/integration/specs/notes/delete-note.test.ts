@@ -1,0 +1,74 @@
+import { testUtil } from 'test/integration/utils/test.util';
+import { registerUser } from 'test/integration/utils/register-user.util';
+import { randomUUID } from 'crypto';
+
+describe('DELETE /notes/:id', () => {
+    describe('No token provided', () => {
+        test('should return 401 and "Unauthorized" error message', async () => {
+            const response = await testUtil.client.delete(
+                `${testUtil.endpoints.notes}/${randomUUID()}`,
+            );
+            expect(response.status).toBe(401);
+            expect(response.body.message).toBe('Unauthorized');
+        });
+    });
+
+    describe('Note deleted successfully', () => {
+        test('should return 204 and remove note from db', async () => {
+            const { token } = await registerUser();
+            const createResponse = await testUtil.client
+                .post(testUtil.endpoints.createNote)
+                .set('Authorization', `Bearer ${token}`)
+                .send(testUtil.noteSeed.noteInput);
+            const noteId = createResponse.body.id as string;
+            const response = await testUtil.client
+                .delete(`${testUtil.endpoints.notes}/${noteId}`)
+                .set('Authorization', `Bearer ${token}`);
+            expect(response.status).toBe(204);
+            const noteInDb = await testUtil.noteRepository.findOne({
+                where: { id: noteId },
+            });
+            expect(noteInDb).toBeNull();
+        });
+    });
+
+    describe('Note does not exist', () => {
+        test('should return 404 and "Note with id .. not found" error message', async () => {
+            const { token } = await registerUser();
+            const noteId = randomUUID();
+            const response = await testUtil.client
+                .delete(`${testUtil.endpoints.notes}/${noteId}`)
+                .set('Authorization', `Bearer ${token}`);
+            expect(response.status).toBe(404);
+            expect(response.body.message).toBe(`Note with id ${noteId} not found`);
+        });
+    });
+
+    describe('Note belongs to a different user', () => {
+        test('should return 404 and "Note with id .. not found" error message', async () => {
+            const { token: firstToken } = await registerUser();
+            const createResponse = await testUtil.client
+                .post(testUtil.endpoints.createNote)
+                .set('Authorization', `Bearer ${firstToken}`)
+                .send(testUtil.noteSeed.noteInput);
+            const noteId = createResponse.body.id as string;
+            const { token: secondToken } = await registerUser();
+            const response = await testUtil.client
+                .delete(`${testUtil.endpoints.notes}/${noteId}`)
+                .set('Authorization', `Bearer ${secondToken}`);
+            expect(response.status).toBe(404);
+            expect(response.body.message).toBe(`Note with id ${noteId} not found`);
+        });
+    });
+
+    describe('Invalid note id format', () => {
+        test('should return 400 and "Validation failed (uuid is expected)" error message', async () => {
+            const { token } = await registerUser();
+            const response = await testUtil.client
+                .delete(`${testUtil.endpoints.notes}/not-a-uuid`)
+                .set('Authorization', `Bearer ${token}`);
+            expect(response.status).toBe(400);
+            expect(response.body.message).toBe('Validation failed (uuid is expected)');
+        });
+    });
+});

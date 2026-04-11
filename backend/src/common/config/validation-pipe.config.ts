@@ -12,7 +12,10 @@ export const VALIDATION_PIPE_OPTIONS: ValidationPipeOptions = {
     exceptionFactory: (errors) => {
         const constraints = errors.at(0)?.constraints;
         if (constraints && Object.keys(constraints).length > 0) {
-            throw new BadRequestException(Object.values(constraints).at(0));
+            const errorMessage = Object.values(constraints).at(0) as string;
+            throw new BadRequestException(
+                errorMessage.charAt(0).toUpperCase() + errorMessage.slice(1),
+            );
         }
         throw new InternalServerErrorException();
     },

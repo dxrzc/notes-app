@@ -5,5 +5,7 @@ export const testUtil = {
         register: '/auth/register',
         login: '/auth/login',
         createCategory: '/categories',
+        createNote: '/notes',
+        notes: '/notes',
     },
 } as ITestUtil;

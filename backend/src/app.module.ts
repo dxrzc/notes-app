@@ -15,7 +15,6 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HashingModule } from './hashing/hashing.module';
 import { SeedModule } from './seed/seed.module';
 import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config';
-import { NotesService } from './notes/notes.service';
 import { NotesModule } from './notes/notes.module';
 import { CategoriesModule } from './categories/categories.module';
 
@@ -37,7 +36,6 @@ import { CategoriesModule } from './categories/categories.module';
             provide: APP_INTERCEPTOR,
             useClass: ClassSerializerInterceptor,
         },
-        NotesService,
     ],
     imports: [
         ConfigModule.forRoot({

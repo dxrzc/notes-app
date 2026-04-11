@@ -13,5 +13,5 @@ export function getDuplicateErrorDetail(error: QueryFailedError<DatabaseError>):
     const fieldMatch = detail.match(/\((.*?)\)/);
     const fields = fieldMatch ? fieldMatch[1].split(',') : ['resource'];
     const field = fields[fields.length - 1].trim();
-    return `${field} already exists`;
+    return `${field.charAt(0).toUpperCase() + field.slice(1)} already exists`;
 }

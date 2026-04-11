@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import { CategoryEntity } from 'src/categories/entities/category.entity';
 import { UserEntity } from 'src/users/entities/user.entity';
 import {
@@ -28,6 +29,7 @@ export class NoteEntity {
     @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
     createdAt!: Date;
 
+    @Exclude()
     @Column({ type: 'uuid', name: 'created_by' })
     createdBy!: string;
 
