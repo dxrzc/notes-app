@@ -9,11 +9,8 @@ import { UserDataGenerator } from 'src/seed/generators/user-data.generator';
 import { UserEntity } from 'src/users/entities/user.entity';
 import { HashingService } from 'src/hashing/hashing.service';
 import { JwtService } from '@nestjs/jwt';
-import { config } from 'dotenv';
 
 // POSTGRES_URI injected in global setup
-
-config({ path: `${process.cwd()}/.env.defaults` });
 
 let app: NestExpressApplication;
 
