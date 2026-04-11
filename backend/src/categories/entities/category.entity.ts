@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import { UserEntity } from 'src/users/entities/user.entity';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
@@ -9,6 +10,7 @@ export class CategoryEntity {
     @Column({ type: 'text' })
     name!: string;
 
+    @Exclude()
     @Column({ type: 'uuid', name: 'created_by' })
     createdBy!: string;
 
