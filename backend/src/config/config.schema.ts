@@ -3,4 +3,5 @@ import { IConfigs } from './interfaces/config.interface';
 
 export const configSchema = Joi.object<IConfigs, true>({
     POSTGRES_URI: Joi.string().uri().required(),
+    JWT_SECRET: Joi.string().required(),
 });
