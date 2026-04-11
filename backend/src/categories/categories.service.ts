@@ -15,11 +15,14 @@ export class CategoriesService {
         return await this.categoriesRepository.find({ where: { createdBy: userId } });
     }
 
-    createCategory(userId: string, createCategoryDto: CreateCategoryDto): Promise<CategoryEntity> {
+    async createCategory(
+        userId: string,
+        createCategoryDto: CreateCategoryDto,
+    ): Promise<CategoryEntity> {
         const category = this.categoriesRepository.create({
             ...createCategoryDto,
             createdBy: userId,
         });
-        return this.categoriesRepository.save(category);
+        return await this.categoriesRepository.save(category);
     }
 }
