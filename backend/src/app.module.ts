@@ -1,4 +1,4 @@
-import { ClassSerializerInterceptor, Module } from '@nestjs/common';
+import { ClassSerializerInterceptor, Module, ValidationPipe } from '@nestjs/common';
 import { HealthController } from './health/health.controller';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { configSchema } from './config/config.schema';
@@ -19,7 +19,7 @@ import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config'
     providers: [
         {
             provide: APP_PIPE,
-            useValue: VALIDATION_PIPE_OPTIONS,
+            useValue: new ValidationPipe(VALIDATION_PIPE_OPTIONS),
         },
         {
             provide: APP_FILTER,
