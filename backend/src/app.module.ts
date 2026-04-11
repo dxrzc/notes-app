@@ -1,10 +1,4 @@
-import {
-    BadRequestException,
-    ClassSerializerInterceptor,
-    InternalServerErrorException,
-    Module,
-    ValidationPipe,
-} from '@nestjs/common';
+import { ClassSerializerInterceptor, Module } from '@nestjs/common';
 import { HealthController } from './health/health.controller';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { configSchema } from './config/config.schema';
@@ -19,22 +13,13 @@ import { AuthModule } from './auth/auth.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HashingModule } from './hashing/hashing.module';
 import { SeedModule } from './seed/seed.module';
+import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config';
 
 @Module({
     providers: [
         {
             provide: APP_PIPE,
-            useValue: new ValidationPipe({
-                forbidNonWhitelisted: true,
-                stopAtFirstError: true,
-                whitelist: true,
-                exceptionFactory: (errors) => {
-                    const constraints = errors.at(0)?.constraints;
-                    if (constraints && Object.keys(constraints).length > 0)
-                        throw new BadRequestException(Object.values(constraints).at(0));
-                    throw new InternalServerErrorException();
-                },
-            }),
+            useValue: VALIDATION_PIPE_OPTIONS,
         },
         {
             provide: APP_FILTER,
