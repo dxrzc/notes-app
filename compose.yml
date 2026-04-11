@@ -18,6 +18,11 @@ services:
     volumes:
       - ./backend/src:/usr/src/app/src      
       - ./backend/tsconfig.json:/usr/src/app/tsconfig.json      
+    env_file:
+      - path: backend/.env.defaults
+        required: true
+      - path: backend/.env.dev
+        required: false      
 
   postgres:
     image: postgres:18.3-alpine3.23
