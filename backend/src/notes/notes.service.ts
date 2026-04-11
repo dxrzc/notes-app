@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { NoteEntity } from './entities/note.entity';
 import { CreateNoteDto } from './dtos/create-note.dto';
@@ -22,7 +22,11 @@ export class NotesService {
                 categoryIds,
             );
             // one or more categoryIds do not belong to the user, or do not exist at all
-            if (userCategories.length !== categoryIds.length) throw new ForbiddenException();
+            if (userCategories.length !== categoryIds.length) {
+                const foundIds = new Set(userCategories.map((cat) => cat.id));
+                const notFoundId = categoryIds.find((id) => !foundIds.has(id));
+                throw new NotFoundException(`Category with id ${notFoundId} not found`);
+            }
             note.categories = userCategories;
         }
         return await this.notesRepository.save(note);
