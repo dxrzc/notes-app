@@ -56,7 +56,7 @@ describe('POST auth/register', () => {
 
     describe('Password too short', () => {
         test('return 400 status code and invalid error message', async () => {
-            const userData = { ...testUtil.userSeed.userInput, password: 'short' };
+            const userData = { ...testUtil.userSeed.userInput, password: 'abc' };
             const response = await testUtil.client.post(testUtil.endpoints.register).send(userData);
             expect(response.status).toBe(400);
             expect(response.body.message).toBe(
