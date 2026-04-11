@@ -8,8 +8,12 @@ import { testUtil } from 'test/integration/utils/test.util';
 import { UserDataGenerator } from 'src/seed/generators/user-data.generator';
 import { UserEntity } from 'src/users/entities/user.entity';
 import { HashingService } from 'src/hashing/hashing.service';
+import { JwtService } from '@nestjs/jwt';
+import { config } from 'dotenv';
 
 // POSTGRES_URI injected in global setup
+
+config({ path: `${process.cwd()}/.env.defaults` });
 
 let app: NestExpressApplication;
 
@@ -27,6 +31,7 @@ beforeAll(async () => {
     testUtil.userSeed = testingModule.get(UserDataGenerator);
     testUtil.userRepository = testingModule.get(DataSource).getRepository(UserEntity);
     testUtil.hashingService = testingModule.get(HashingService);
+    testUtil.jwtService = testingModule.get(JwtService);
 });
 
 afterAll(async () => {
