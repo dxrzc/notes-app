@@ -4,5 +4,6 @@ export const testUtil = {
     endpoints: {
         register: '/auth/register',
         login: '/auth/login',
+        createCategory: '/categories',
     },
 } as ITestUtil;
