@@ -24,5 +24,6 @@ export interface ITestUtil {
         login: string;
         createCategory: string;
         createNote: string;
+        notes: string;
     };
 }
