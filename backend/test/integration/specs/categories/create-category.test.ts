@@ -12,7 +12,7 @@ describe('POST /categories', () => {
     });
 
     describe('Category name already exists (same user)', () => {
-        test('should return 409', async () => {
+        test('should return 409 and "Name already exists" error message', async () => {
             const registerResponse = await testUtil.client
                 .post(testUtil.endpoints.register)
                 .send(testUtil.userSeed.userInput);
@@ -27,7 +27,7 @@ describe('POST /categories', () => {
                 .set('Authorization', `Bearer ${token}`)
                 .send(categoryData);
             expect(response.status).toBe(409);
-            expect(response.body.message).toBe('name already exists');
+            expect(response.body.message).toBe('Name already exists');
         });
     });
 
@@ -76,8 +76,8 @@ describe('POST /categories', () => {
         });
     });
 
-    describe('Invalid category name', () => {
-        test('should return 400', async () => {
+    describe('Category name does not meet regex requirements', () => {
+        test('should return 400 and "name must match /^[a-z0-9_]+$/ regular expression" error message', async () => {
             const registerResponse = await testUtil.client
                 .post(testUtil.endpoints.register)
                 .send(testUtil.userSeed.userInput);
@@ -87,6 +87,7 @@ describe('POST /categories', () => {
                 .set('Authorization', `Bearer ${token}`)
                 .send({ name: 'Invalid Name!' });
             expect(response.status).toBe(400);
+            expect(response.body.message).toBe('Name must match /^[a-z0-9_]+$/ regular expression');
         });
     });
 });
