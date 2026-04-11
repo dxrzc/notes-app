@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { CategoryEntity } from './entities/category.entity';
 import { CreateCategoryDto } from './dtos/create-category.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,8 +11,14 @@ export class CategoriesService {
         private readonly categoriesRepository: Repository<CategoryEntity>,
     ) {}
 
-    async userCategories(userId: string): Promise<CategoryEntity[]> {
-        return await this.categoriesRepository.find({ where: { createdBy: userId } });
+    /**
+     * @returns Only the categories that match the provided IDs and belong to the user.
+     */
+    async confirmUserCategories(userId: string, categoryIds: string[]): Promise<CategoryEntity[]> {
+        const categories = await this.categoriesRepository.find({
+            where: { id: In(categoryIds), createdBy: userId },
+        });
+        return categories;
     }
 
     async createCategory(
