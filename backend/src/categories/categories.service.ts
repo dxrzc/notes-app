@@ -11,6 +11,10 @@ export class CategoriesService {
         private readonly categoriesRepository: Repository<CategoryEntity>,
     ) {}
 
+    async userCategories(userId: string): Promise<CategoryEntity[]> {
+        return await this.categoriesRepository.find({ where: { createdBy: userId } });
+    }
+
     createCategory(userId: string, createCategoryDto: CreateCategoryDto): Promise<CategoryEntity> {
         const category = this.categoriesRepository.create({
             ...createCategoryDto,
