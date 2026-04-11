@@ -8,15 +8,22 @@ import { UserEntity } from './users/entities/user.entity';
 import { NoteEntity } from './notes/entities/note.entity';
 import { CategoryEntity } from './categories/entities/category.entity';
 import { UsersModule } from './users/users.module';
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { AuthGuard } from './common/guards/auth.guard';
 import { AuthModule } from './auth/auth.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HashingModule } from './hashing/hashing.module';
 import { SeedModule } from './seed/seed.module';
 import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config';
+import { NotesService } from './notes/notes.service';
+import { NotesModule } from './notes/notes.module';
 
 @Module({
     providers: [
+        {
+            provide: APP_GUARD,
+            useClass: AuthGuard,
+        },
         {
             provide: APP_PIPE,
             useValue: new ValidationPipe(VALIDATION_PIPE_OPTIONS),
@@ -29,6 +36,7 @@ import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config'
             provide: APP_INTERCEPTOR,
             useClass: ClassSerializerInterceptor,
         },
+        NotesService,
     ],
     imports: [
         ConfigModule.forRoot({
@@ -55,6 +63,7 @@ import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config'
         AuthModule,
         SeedModule,
         HashingModule,
+        NotesModule,
     ],
     controllers: [HealthController],
 })

@@ -12,6 +12,7 @@ import { HashingModule } from 'src/hashing/hashing.module';
         UsersModule,
         HashingModule,
         JwtModule.registerAsync({
+            global: true,
             inject: [ConfigService],
             useFactory: (configService: ConfigService<IConfigs, true>) => ({
                 signOptions: { expiresIn: configService.get('JWT_EXPIRATION') },

@@ -18,7 +18,7 @@ export class AuthService {
 
     async register(registerUserDto: RegisterUserDto): Promise<AuthResponseDto> {
         const user = await this.usersService.create(registerUserDto);
-        const token = this.jwtService.sign({ id: user.id });
+        const token = await this.jwtService.signAsync({ id: user.id });
         return { user, token };
     }
 
@@ -35,7 +35,7 @@ export class AuthService {
         if (!passwordMatches) {
             throw new UnauthorizedException(AUTH_MESSAGES.INVALID_CREDENTIALS);
         }
-        const token = this.jwtService.sign({ id: user.id });
+        const token = await this.jwtService.signAsync({ id: user.id });
         return { user, token };
     }
 
