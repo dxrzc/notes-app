@@ -41,7 +41,7 @@ export class NotesService {
         const note = await this.notesRepository.findOne({
             where: { id: noteId, createdBy: userId },
         });
-        if (!note) throw new NotFoundException();
+        if (!note) throw new NotFoundException(`Note with id ${noteId} not found`);
         return note;
     }
 }
