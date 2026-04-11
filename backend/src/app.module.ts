@@ -18,6 +18,10 @@ import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config'
 @Module({
     providers: [
         {
+            provide: APP_GUARD,
+            useClass: AuthGuard,
+        },
+        {
             provide: APP_PIPE,
             useValue: new ValidationPipe(VALIDATION_PIPE_OPTIONS),
         },
