@@ -1,8 +1,8 @@
 export const NOTES_POLICY = {
-    content: {
+    CONTENT: {
         MAX_LENGTH: 2000,
     },
-    title: {
+    TITLE: {
         MIN_LENGTH: 3,
         MAX_LENGTH: 50,
     },
