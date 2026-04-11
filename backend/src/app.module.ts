@@ -29,6 +29,11 @@ import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config'
             provide: APP_INTERCEPTOR,
             useClass: ClassSerializerInterceptor,
         },
+        {
+            provide: APP_GUARD,
+            useClass: AuthGuard,
+        },
+        NotesService,
     ],
     imports: [
         ConfigModule.forRoot({
