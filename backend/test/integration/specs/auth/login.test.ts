@@ -55,14 +55,14 @@ describe('POST auth/login', () => {
     });
 
     describe('Password not provided', () => {
-        test('return 400 status code and error message', async () => {
+        test('return 400 status code and "Password should not be null or undefined" error message', async () => {
             const userData = testUtil.userSeed.userInput;
             await testUtil.client.post(testUtil.endpoints.register).send(userData);
             const response = await testUtil.client
                 .post(testUtil.endpoints.login)
                 .send({ username: userData.username });
             expect(response.status).toBe(400);
-            expect(response.body.message).toContain('password should not be null or undefined');
+            expect(response.body.message).toContain('Password should not be null or undefined');
         });
     });
 
