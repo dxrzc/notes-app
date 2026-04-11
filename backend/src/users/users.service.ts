@@ -18,4 +18,8 @@ export class UsersService {
         const user = this.userRepository.create(registerUserDto);
         return await this.userRepository.save(user);
     }
+
+    async findOneByUsername(username: string): Promise<UserEntity | null> {
+        return await this.userRepository.findOne({ where: { username } });
+    }
 }
