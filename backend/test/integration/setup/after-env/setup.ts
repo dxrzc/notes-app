@@ -6,7 +6,9 @@ import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { testUtil } from 'test/integration/utils/test.util';
 import { UserDataGenerator } from 'src/seed/generators/user-data.generator';
+import { CategoryDataGenerator } from 'src/seed/generators/category-data.generator';
 import { UserEntity } from 'src/users/entities/user.entity';
+import { CategoryEntity } from 'src/categories/entities/category.entity';
 import { HashingService } from 'src/hashing/hashing.service';
 import { JwtService } from '@nestjs/jwt';
 
@@ -26,7 +28,9 @@ beforeAll(async () => {
 
     // Test util
     testUtil.userSeed = testingModule.get(UserDataGenerator);
+    testUtil.categorySeed = testingModule.get(CategoryDataGenerator);
     testUtil.userRepository = testingModule.get(DataSource).getRepository(UserEntity);
+    testUtil.categoryRepository = testingModule.get(DataSource).getRepository(CategoryEntity);
     testUtil.hashingService = testingModule.get(HashingService);
     testUtil.jwtService = testingModule.get(JwtService);
 });

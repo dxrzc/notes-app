@@ -9,8 +9,9 @@ export function isDuplicatedKeyError(error: unknown): error is QueryFailedError<
 
 export function getDuplicateErrorDetail(error: QueryFailedError<DatabaseError>): string {
     const detail = error.driverError?.detail || '';
-    // "Key (username)=(...)" -> "username"
+    // "Key (created_by, name)=(...)" -> last field -> "name"
     const fieldMatch = detail.match(/\((.*?)\)/);
-    const field = fieldMatch ? fieldMatch[1] : 'resource';
+    const fields = fieldMatch ? fieldMatch[1].split(',') : ['resource'];
+    const field = fields[fields.length - 1].trim();
     return `${field} already exists`;
 }

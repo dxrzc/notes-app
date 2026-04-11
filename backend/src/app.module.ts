@@ -17,6 +17,7 @@ import { SeedModule } from './seed/seed.module';
 import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config';
 import { NotesService } from './notes/notes.service';
 import { NotesModule } from './notes/notes.module';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
     providers: [
@@ -64,6 +65,7 @@ import { NotesModule } from './notes/notes.module';
         SeedModule,
         HashingModule,
         NotesModule,
+        CategoriesModule,
     ],
     controllers: [HealthController],
 })
