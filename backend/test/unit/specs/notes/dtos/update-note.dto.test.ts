@@ -1,4 +1,5 @@
 import { ArgumentMetadata, BadRequestException, ValidationPipe } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { VALIDATION_PIPE_OPTIONS } from 'src/common/config/validation-pipe.config';
 import { UpdateNoteDto } from 'src/notes/dtos/update-note.dto';
 import { NOTES_POLICY } from 'src/notes/policies/notes.policy';
@@ -116,6 +117,18 @@ describe('UpdateNoteDto', () => {
         describe('contains duplicate UUIDs', () => {
             test('validation should fail', async () => {
                 const data = { categoryIds: [validUuid, validUuid] };
+                await expect(pipe.transform(data, metadata)).rejects.toThrow(BadRequestException);
+            });
+        });
+
+        describe('contains too many UUIDs', () => {
+            test('validation should fail', async () => {
+                const data = {
+                    categoryIds: Array.from(
+                        { length: NOTES_POLICY.CATEGORY_IDS.MAX_SIZE + 1 },
+                        () => randomUUID(),
+                    ),
+                };
                 await expect(pipe.transform(data, metadata)).rejects.toThrow(BadRequestException);
             });
         });

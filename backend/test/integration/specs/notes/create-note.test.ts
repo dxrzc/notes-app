@@ -1,6 +1,7 @@
 import { testUtil } from 'test/integration/utils/test.util';
 import { registerUser } from 'test/integration/utils/register-user.util';
 import { randomUUID } from 'crypto';
+import { NOTES_POLICY } from 'src/notes/policies/notes.policy';
 
 describe('POST /notes', () => {
     describe('No token provided', () => {
@@ -152,6 +153,23 @@ describe('POST /notes', () => {
                 });
             expect(response.status).toBe(400);
             expect(response.body.message).toBe("All categoryIds's elements must be unique");
+        });
+    });
+
+    describe('categoryIds contains too many UUIDs', () => {
+        test('should return 400 and "CategoryIds must contain no more than 10 elements" error message', async () => {
+            const { token } = await registerUser();
+            const response = await testUtil.client
+                .post(testUtil.endpoints.createNote)
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    ...testUtil.noteSeed.noteInput,
+                    categoryIds: Array.from({ length: 11 }, () => randomUUID()),
+                });
+            expect(response.status).toBe(400);
+            expect(response.body.message).toBe(
+                `CategoryIds must contain no more than ${NOTES_POLICY.CATEGORY_IDS.MAX_SIZE} elements`,
+            );
         });
     });
 });

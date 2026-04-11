@@ -1,4 +1,5 @@
 import {
+    ArrayMaxSize,
     ArrayUnique,
     IsArray,
     IsDefined,
@@ -25,6 +26,7 @@ export class CreateNoteDto {
     @IsArray()
     @IsUUID('4', { each: true })
     @ArrayUnique()
+    @ArrayMaxSize(NOTES_POLICY.CATEGORY_IDS.MAX_SIZE)
     @IsOptional()
     categoryIds?: string[];
 }
