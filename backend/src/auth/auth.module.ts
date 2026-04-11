@@ -5,10 +5,12 @@ import { AuthService } from './auth.service';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { IConfigs } from 'src/config/interfaces/config.interface';
+import { HashingModule } from 'src/hashing/hashing.module';
 
 @Module({
     imports: [
         UsersModule,
+        HashingModule,
         JwtModule.registerAsync({
             inject: [ConfigService],
             useFactory: (configService: ConfigService<IConfigs, true>) => ({
