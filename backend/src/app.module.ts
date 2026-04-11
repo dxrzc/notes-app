@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { ClassSerializerInterceptor, Module, ValidationPipe } from '@nestjs/common';
 import { HealthController } from './health/health.controller';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { configSchema } from './config/config.schema';
@@ -7,8 +7,29 @@ import { IConfigs } from './config/interfaces/config.interface';
 import { UserEntity } from './users/entities/user.entity';
 import { NoteEntity } from './notes/entities/note.entity';
 import { CategoryEntity } from './categories/entities/category.entity';
+import { UsersModule } from './users/users.module';
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { HashingModule } from './hashing/hashing.module';
+import { SeedModule } from './seed/seed.module';
+import { VALIDATION_PIPE_OPTIONS } from './common/config/validation-pipe.config';
 
 @Module({
+    providers: [
+        {
+            provide: APP_PIPE,
+            useValue: new ValidationPipe(VALIDATION_PIPE_OPTIONS),
+        },
+        {
+            provide: APP_FILTER,
+            useClass: AllExceptionsFilter,
+        },
+        {
+            provide: APP_INTERCEPTOR,
+            useClass: ClassSerializerInterceptor,
+        },
+    ],
     imports: [
         ConfigModule.forRoot({
             isGlobal: true,
@@ -27,11 +48,14 @@ import { CategoryEntity } from './categories/entities/category.entity';
                 url: configService.get('POSTGRES_URI'),
                 entities: [UserEntity, NoteEntity, CategoryEntity],
                 autoLoadEntities: false,
-                synchronize: true,
+                synchronize: false,
             }),
         }),
+        UsersModule,
+        AuthModule,
+        SeedModule,
+        HashingModule,
     ],
     controllers: [HealthController],
-    providers: [],
 })
 export class AppModule {}
