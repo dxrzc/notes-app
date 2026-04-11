@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { NoteEntity } from './entities/note.entity';
 import { CreateNoteDto } from './dtos/create-note.dto';
@@ -26,5 +26,18 @@ export class NotesService {
             note.categories = userCategories;
         }
         return await this.notesRepository.save(note);
+    }
+
+    async deleteNote(userId: string, noteId: string): Promise<void> {
+        const note = await this.findUserNoteOrThrow(userId, noteId);
+        await this.notesRepository.remove(note);
+    }
+
+    private async findUserNoteOrThrow(userId: string, noteId: string): Promise<NoteEntity> {
+        const note = await this.notesRepository.findOne({
+            where: { id: noteId, createdBy: userId },
+        });
+        if (!note) throw new NotFoundException();
+        return note;
     }
 }
