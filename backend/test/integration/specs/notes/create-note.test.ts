@@ -135,7 +135,7 @@ describe('POST /notes', () => {
                 .set('Authorization', `Bearer ${token}`)
                 .send({ ...noteData, content: testUtil.noteSeed.content });
             expect(response.status).toBe(409);
-            expect(response.body.message).toBe('title already exists');
+            expect(response.body.message).toBe('Title already exists');
         });
     });
 
