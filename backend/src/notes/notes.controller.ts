@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { GetUser } from 'src/common/decorators/get-user.decorator';
 import { NotesService } from './notes.service';
 import { CreateNoteDto } from './dtos/create-note.dto';
@@ -10,5 +10,11 @@ export class NotesController {
     @Post()
     async createNote(@GetUser('id') userId: string, @Body() createNoteDto: CreateNoteDto) {
         return await this.notesService.createNote(userId, createNoteDto);
+    }
+
+    @Delete(':id')
+    @HttpCode(204)
+    async deleteNote(@GetUser('id') userId: string, @Param('id', ParseUUIDPipe) noteId: string) {
+        await this.notesService.deleteNote(userId, noteId);
     }
 }
