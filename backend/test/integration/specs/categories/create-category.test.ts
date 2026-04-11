@@ -1,4 +1,5 @@
 import { testUtil } from 'test/integration/utils/test.util';
+import { registerUser } from 'test/integration/utils/register-user.util';
 
 describe('POST /categories', () => {
     describe('No token provided', () => {
@@ -13,10 +14,7 @@ describe('POST /categories', () => {
 
     describe('Category name already exists (same user)', () => {
         test('should return 409 and "Name already exists" error message', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
+            const { token } = await registerUser();
             const categoryData = { name: testUtil.categorySeed.name };
             await testUtil.client
                 .post(testUtil.endpoints.createCategory)
@@ -34,14 +32,8 @@ describe('POST /categories', () => {
     describe('Category name already exists (different user)', () => {
         test('should return 201', async () => {
             const categoryData = { name: testUtil.categorySeed.name };
-            const firstRegister = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const firstToken = firstRegister.body.token as string;
-            const secondRegister = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const secondToken = secondRegister.body.token as string;
+            const { token: firstToken } = await registerUser();
+            const { token: secondToken } = await registerUser();
             await testUtil.client
                 .post(testUtil.endpoints.createCategory)
                 .set('Authorization', `Bearer ${firstToken}`)
@@ -56,11 +48,7 @@ describe('POST /categories', () => {
 
     describe('Category created successfully', () => {
         test('should save category in db with createdBy set to creator id', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
-            const userId = registerResponse.body.user.id as string;
+            const { token, userId } = await registerUser();
             const categoryData = { name: testUtil.categorySeed.name };
             const response = await testUtil.client
                 .post(testUtil.endpoints.createCategory)
@@ -78,10 +66,7 @@ describe('POST /categories', () => {
 
     describe('Category name does not meet regex requirements', () => {
         test('should return 400 and "name must match /^[a-z0-9_]+$/ regular expression" error message', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
+            const { token } = await registerUser();
             const response = await testUtil.client
                 .post(testUtil.endpoints.createCategory)
                 .set('Authorization', `Bearer ${token}`)

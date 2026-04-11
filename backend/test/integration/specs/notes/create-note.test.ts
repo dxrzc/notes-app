@@ -1,4 +1,5 @@
 import { testUtil } from 'test/integration/utils/test.util';
+import { registerUser } from 'test/integration/utils/register-user.util';
 import { randomUUID } from 'crypto';
 
 describe('POST /notes', () => {
@@ -14,11 +15,7 @@ describe('POST /notes', () => {
 
     describe('Note created successfully (no categories)', () => {
         test('should save note in db with createdBy set to creator id', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
-            const userId = registerResponse.body.user.id as string;
+            const { token, userId } = await registerUser();
             const noteData = testUtil.noteSeed.noteInput;
             const response = await testUtil.client
                 .post(testUtil.endpoints.createNote)
@@ -37,10 +34,7 @@ describe('POST /notes', () => {
 
     describe('Note created successfully (with categories)', () => {
         test('should attach categories when providing valid categoryIds', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
+            const { token } = await registerUser();
             const categoryResponse = await testUtil.client
                 .post(testUtil.endpoints.createCategory)
                 .set('Authorization', `Bearer ${token}`)
@@ -64,10 +58,7 @@ describe('POST /notes', () => {
 
     describe('Missing title', () => {
         test('should return 400 and "title should not be null or undefined" error message', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
+            const { token } = await registerUser();
             const response = await testUtil.client
                 .post(testUtil.endpoints.createNote)
                 .set('Authorization', `Bearer ${token}`)
@@ -79,19 +70,13 @@ describe('POST /notes', () => {
 
     describe('categoryIds belong to a different user', () => {
         test('should return 404 and "Category with id .. not found" error message', async () => {
-            const firstRegister = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const firstToken = firstRegister.body.token as string;
+            const { token: firstToken } = await registerUser();
             const categoryResponse = await testUtil.client
                 .post(testUtil.endpoints.createCategory)
                 .set('Authorization', `Bearer ${firstToken}`)
                 .send({ name: testUtil.categorySeed.name });
             const categoryId = categoryResponse.body.id as string;
-            const secondRegister = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const secondToken = secondRegister.body.token as string;
+            const { token: secondToken } = await registerUser();
             const response = await testUtil.client
                 .post(testUtil.endpoints.createNote)
                 .set('Authorization', `Bearer ${secondToken}`)
@@ -103,10 +88,7 @@ describe('POST /notes', () => {
 
     describe('categoryIds do not exist in the database', () => {
         test('should return 404 and "Category with id .. not found" error message', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
+            const { token } = await registerUser();
             const nonExistentCategoryId = randomUUID();
             const response = await testUtil.client
                 .post(testUtil.endpoints.createNote)
@@ -121,10 +103,7 @@ describe('POST /notes', () => {
 
     describe('Note title already exists (same user)', () => {
         test('should return 409 and "title already exists" error message', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
+            const { token } = await registerUser();
             const noteData = testUtil.noteSeed.noteInput;
             await testUtil.client
                 .post(testUtil.endpoints.createNote)
@@ -142,14 +121,8 @@ describe('POST /notes', () => {
     describe('Note title already exists (different user)', () => {
         test('should return 201', async () => {
             const noteTitle = testUtil.noteSeed.title;
-            const firstRegister = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const firstToken = firstRegister.body.token as string;
-            const secondRegister = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const secondToken = secondRegister.body.token as string;
+            const { token: firstToken } = await registerUser();
+            const { token: secondToken } = await registerUser();
             await testUtil.client
                 .post(testUtil.endpoints.createNote)
                 .set('Authorization', `Bearer ${firstToken}`)
@@ -164,10 +137,7 @@ describe('POST /notes', () => {
 
     describe('categoryIds contains duplicate UUIDs', () => {
         test('should return 400 and "All categoryIds\'s elements must be unique" error message', async () => {
-            const registerResponse = await testUtil.client
-                .post(testUtil.endpoints.register)
-                .send(testUtil.userSeed.userInput);
-            const token = registerResponse.body.token as string;
+            const { token } = await registerUser();
             const categoryResponse = await testUtil.client
                 .post(testUtil.endpoints.createCategory)
                 .set('Authorization', `Bearer ${token}`)
