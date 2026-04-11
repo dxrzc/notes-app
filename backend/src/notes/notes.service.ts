@@ -1,4 +1,30 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Repository } from 'typeorm';
+import { NoteEntity } from './entities/note.entity';
+import { CreateNoteDto } from './dtos/create-note.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CategoriesService } from 'src/categories/categories.service';
 
 @Injectable()
-export class NotesService {}
+export class NotesService {
+    constructor(
+        @InjectRepository(NoteEntity)
+        private readonly notesRepository: Repository<NoteEntity>,
+        private readonly categoriesService: CategoriesService,
+    ) {}
+
+    async createNote(userId: string, createNoteDto: CreateNoteDto): Promise<NoteEntity> {
+        const { categoryIds, ...noteData } = createNoteDto;
+        const note = this.notesRepository.create({ ...noteData, createdBy: userId });
+        if (categoryIds && categoryIds.length > 0) {
+            const userCategories = await this.categoriesService.confirmUserCategories(
+                userId,
+                categoryIds,
+            );
+            // one or more categoryIds do not belong to the user, or do not exist at all
+            if (userCategories.length !== categoryIds.length) throw new ForbiddenException();
+            note.categories = userCategories;
+        }
+        return await this.notesRepository.save(note);
+    }
+}
