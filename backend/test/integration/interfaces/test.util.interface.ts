@@ -13,5 +13,6 @@ export interface ITestUtil {
     hashingService: HashingService;
     endpoints: {
         register: string;
+        login: string;
     };
 }
