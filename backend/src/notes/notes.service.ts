@@ -3,6 +3,7 @@ import { Repository } from 'typeorm';
 import { NoteEntity } from './entities/note.entity';
 import { CreateNoteDto } from './dtos/create-note.dto';
 import { UpdateNoteDto } from './dtos/update-note.dto';
+import { FilterNotesDto } from './dtos/filter-notes.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CategoriesService } from 'src/categories/categories.service';
 
@@ -31,6 +32,25 @@ export class NotesService {
             note.categories = userCategories;
         }
         return await this.notesRepository.save(note);
+    }
+
+    async findNotes(userId: string, filterNotesDto: FilterNotesDto): Promise<NoteEntity[]> {
+        const queryBuilder = this.notesRepository
+            .createQueryBuilder('note')
+            .where('note.createdBy = :userId', { userId });
+        if (filterNotesDto.isArchived !== undefined) {
+            queryBuilder.andWhere('note.isArchived = :isArchived', {
+                isArchived: filterNotesDto.isArchived,
+            });
+        }
+        if (filterNotesDto.categoryId) {
+            queryBuilder
+                .innerJoin('note.categories', 'category')
+                .andWhere('category.id = :categoryId', {
+                    categoryId: filterNotesDto.categoryId,
+                });
+        }
+        return await queryBuilder.getMany();
     }
 
     async deleteNote(userId: string, noteId: string): Promise<void> {
