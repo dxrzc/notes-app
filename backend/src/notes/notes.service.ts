@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { NoteEntity } from './entities/note.entity';
 import { CreateNoteDto } from './dtos/create-note.dto';
+import { UpdateNoteDto } from './dtos/update-note.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CategoriesService } from 'src/categories/categories.service';
 
@@ -37,15 +38,30 @@ export class NotesService {
         await this.notesRepository.remove(note);
     }
 
-    async archiveNote(userId: string, noteId: string): Promise<NoteEntity> {
+    async updateNote(
+        userId: string,
+        noteId: string,
+        updateNoteDto: UpdateNoteDto,
+    ): Promise<NoteEntity> {
         const note = await this.findUserNoteOrThrow(userId, noteId);
-        note.isArchived = true;
-        return await this.notesRepository.save(note);
-    }
-
-    async unarchiveNote(userId: string, noteId: string): Promise<NoteEntity> {
-        const note = await this.findUserNoteOrThrow(userId, noteId);
-        note.isArchived = false;
+        const { categoryIds, ...updateData } = updateNoteDto;
+        Object.assign(note, updateData);
+        if (categoryIds !== undefined) {
+            if (categoryIds.length > 0) {
+                const userCategories = await this.categoriesService.confirmUserCategories(
+                    userId,
+                    categoryIds,
+                );
+                if (userCategories.length !== categoryIds.length) {
+                    const foundIds = new Set(userCategories.map((cat) => cat.id));
+                    const notFoundId = categoryIds.find((id) => !foundIds.has(id));
+                    throw new NotFoundException(`Category with id ${notFoundId} not found`);
+                }
+                note.categories = userCategories;
+            } else {
+                note.categories = [];
+            }
+        }
         return await this.notesRepository.save(note);
     }
 
