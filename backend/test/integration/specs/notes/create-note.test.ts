@@ -19,14 +19,11 @@ describe('POST /notes', () => {
             const token = registerResponse.body.token as string;
             const userId = registerResponse.body.user.id as string;
             const noteData = testUtil.noteSeed.noteInput;
-
             const response = await testUtil.client
                 .post(testUtil.endpoints.createNote)
                 .set('Authorization', `Bearer ${token}`)
                 .send(noteData);
-
             expect(response.status).toBe(201);
-
             const noteInDb = await testUtil.noteRepository.findOne({
                 where: { id: response.body.id },
             });
@@ -43,21 +40,17 @@ describe('POST /notes', () => {
                 .post(testUtil.endpoints.register)
                 .send(testUtil.userSeed.userInput);
             const token = registerResponse.body.token as string;
-
             const categoryResponse = await testUtil.client
                 .post(testUtil.endpoints.createCategory)
                 .set('Authorization', `Bearer ${token}`)
                 .send({ name: testUtil.categorySeed.name });
             const categoryId = categoryResponse.body.id as string;
-
             const noteData = { ...testUtil.noteSeed.noteInput, categoryIds: [categoryId] };
             const response = await testUtil.client
                 .post(testUtil.endpoints.createNote)
                 .set('Authorization', `Bearer ${token}`)
                 .send(noteData);
-
             expect(response.status).toBe(201);
-
             const noteInDb = await testUtil.noteRepository.findOne({
                 where: { id: response.body.id },
                 relations: { categories: true },
