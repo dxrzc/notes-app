@@ -73,7 +73,7 @@ describe('POST /notes', () => {
                 .set('Authorization', `Bearer ${token}`)
                 .send({ content: testUtil.noteSeed.content });
             expect(response.status).toBe(400);
-            expect(response.body.message).toContain('title should not be null or undefined');
+            expect(response.body.message).toContain('Title should not be null or undefined');
         });
     });
 
