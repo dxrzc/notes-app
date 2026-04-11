@@ -45,22 +45,22 @@ describe('POST auth/register', () => {
     });
 
     describe('User already exists', () => {
-        test('return 409 status code and username already exists message', async () => {
+        test('return 409 status code and "Username already exists" error message', async () => {
             const userData = testUtil.userSeed.userInput;
             await testUtil.client.post(testUtil.endpoints.register).send(userData);
             const response = await testUtil.client.post(testUtil.endpoints.register).send(userData);
             expect(response.status).toBe(409);
-            expect(response.body.message).toBe('username already exists');
+            expect(response.body.message).toBe('Username already exists');
         });
     });
 
     describe('Password too short', () => {
-        test('return 400 status code and invalid error message', async () => {
+        test('return 400 status code and "Password must be longer than or equal to 8 characters" error message', async () => {
             const userData = { ...testUtil.userSeed.userInput, password: 'abc' };
             const response = await testUtil.client.post(testUtil.endpoints.register).send(userData);
             expect(response.status).toBe(400);
             expect(response.body.message).toBe(
-                'password must be longer than or equal to 8 characters',
+                'Password must be longer than or equal to 8 characters',
             );
         });
     });
