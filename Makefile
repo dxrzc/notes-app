@@ -1,14 +1,14 @@
 frontend\:dev:
-	docker compose up --attach frontend
+	docker compose --profile frontend up --attach frontend
 
 frontend\:dev\:build:
-	docker compose up --attach frontend	 --build
+	docker compose --profile frontend up --build --attach frontend
 
 backend\:dev:
-	docker compose up --attach migrate --attach backend
+	docker compose --profile backend up --attach migrate --attach backend
 
 backend\:dev\:build:
-	docker compose up --attach migrate --attach backend	--build
+	docker compose --profile backend up --build --attach migrate --attach backend
 
 db\:migration\:revert:
 	docker compose run --rm revert-migrate
