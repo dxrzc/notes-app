@@ -139,6 +139,51 @@ describe('GET /notes', () => {
                 categories: [{ id: categoryId, name: categoryResponse.body.name }],
             });
         });
+
+        test('should keep all note categories in response after filtering by categoryId', async () => {
+            const { token } = await registerUser();
+            const firstCategoryResponse = await testUtil.client
+                .post(testUtil.endpoints.createCategory)
+                .set('Authorization', `Bearer ${token}`)
+                .send({ name: testUtil.categorySeed.name });
+            const secondCategoryResponse = await testUtil.client
+                .post(testUtil.endpoints.createCategory)
+                .set('Authorization', `Bearer ${token}`)
+                .send({ name: testUtil.categorySeed.name });
+            const firstCategoryId = firstCategoryResponse.body.id as string;
+            const secondCategoryId = secondCategoryResponse.body.id as string;
+            const noteWithTwoCategoriesResponse = await testUtil.client
+                .post(testUtil.endpoints.createNote)
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    ...testUtil.noteSeed.noteInput,
+                    categoryIds: [firstCategoryId, secondCategoryId],
+                });
+            await testUtil.client
+                .post(testUtil.endpoints.createNote)
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    ...testUtil.noteSeed.noteInput,
+                    categoryIds: [secondCategoryId],
+                });
+            const response = await testUtil.client
+                .get(testUtil.endpoints.notes)
+                .query({ categoryId: secondCategoryId })
+                .set('Authorization', `Bearer ${token}`);
+
+            expect(response.status).toBe(200);
+            const noteWithTwoCategories = response.body.find(
+                (note: { id: string }) => note.id === noteWithTwoCategoriesResponse.body.id,
+            );
+            expect(noteWithTwoCategories).toBeDefined();
+            expect(noteWithTwoCategories.categories).toEqual(
+                expect.arrayContaining([
+                    { id: firstCategoryId, name: firstCategoryResponse.body.name },
+                    { id: secondCategoryId, name: secondCategoryResponse.body.name },
+                ]),
+            );
+            expect(noteWithTwoCategories.categories).toHaveLength(2);
+        });
     });
 
     describe('Filter by isArchived and categoryId combined', () => {
