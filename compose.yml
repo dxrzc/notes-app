@@ -1,7 +1,21 @@
-name: 'notes-app'
+name: "notes-app"
 
 services:
-  backend:    
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    pull_policy: never
+    image: notes-app-frontend:dev
+    ports:
+      - ${CLIENT_PORT:-5173}:5173
+    environment:
+      VITE_API_BASE_URL: http://localhost:${SERVER_PORT:-3000}
+    volumes:
+      - ./frontend/src:/usr/src/app/src
+      - ./frontend/vite.config.ts:/usr/src/app/vite.config.ts    
+
+  backend:   
     build:
       context: ./backend
       target: development
@@ -38,24 +52,24 @@ services:
       interval: 10s
       retries: 5
       start_period: 30s
-      timeout: 10s      
+      timeout: 10s
 
-  migrate:        
-    image: notes-app:migrate    
+  migrate:
+    image: notes-app:migrate
     build:
       context: ./backend
-      target: development   
+      target: development
     pull_policy: never
     command: sh -c "npx typeorm-ts-node-commonjs migration:run -d db/data-source.ts"
     volumes:
       - ./backend/db:/usr/src/app/db
     depends_on:
       postgres:
-        condition: service_healthy  
+        condition: service_healthy
     environment:
       POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
 
-  revert-migrate:    
+  revert-migrate:
     image: notes-app:migrate
     build:
       context: ./backend
