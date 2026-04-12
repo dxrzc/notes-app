@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, useRef, type FormEvent } from "react";
+import { useState, useEffect, useCallback, type FormEvent } from "react";
 import Swal from "sweetalert2";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "./auth";
 import {
   getNotes,
+  getCategories,
   createNote,
   updateNote,
   deleteNote,
@@ -283,7 +284,6 @@ export function Dashboard() {
   const { isAuthenticated, user, logout } = useAuth();
   const [notes, setNotes] = useState<Note[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const categoriesLoaded = useRef(false);
   const [showArchived, setShowArchived] = useState(false);
   const [filterCategoryId, setFilterCategoryId] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -301,17 +301,6 @@ export function Dashboard() {
       }
       const data = await getNotes(filter);
       setNotes(data);
-      
-      if (!categoriesLoaded.current) {
-        categoriesLoaded.current = true;
-        setCategories(
-          Array.from(
-            new Map(
-              data.flatMap((n) => n.categories ?? []).map((c) => [c.id, c]),
-            ).values(),
-          ),
-        );
-      }
 
       setError("");
     } catch (err) {
@@ -321,9 +310,20 @@ export function Dashboard() {
     }
   }, [showArchived, filterCategoryId]);
 
+  const fetchCategories = useCallback(async () => {
+    try {
+      setCategories(await getCategories());
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    }
+  }, []);
+
   useEffect(() => {
-    if (isAuthenticated) fetchNotes();
-  }, [isAuthenticated, fetchNotes]);
+    if (isAuthenticated) {
+      fetchNotes();
+      fetchCategories();
+    }
+  }, [isAuthenticated, fetchNotes, fetchCategories]);
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
