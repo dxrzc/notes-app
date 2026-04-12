@@ -18,7 +18,7 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document);
     app.enableCors({ origin: configService.get<string>('ORIGIN') });
-    await app.listen(process.env.PORT ?? 3000);
+    await app.listen(configService.get<number>('PORT'));
 }
 
 bootstrap().catch((error) => {
