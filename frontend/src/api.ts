@@ -94,6 +94,11 @@ export async function deleteNote(id: string): Promise<void> {
   await api.delete(`/notes/${id}`);
 }
 
+export async function getCategories(): Promise<Category[]> {
+  const { data } = await api.get<Category[]>("/categories");
+  return data;
+}
+
 export async function createCategory(name: string): Promise<Category> {
   const { data } = await api.post<Category>("/categories", { name });
   return data;

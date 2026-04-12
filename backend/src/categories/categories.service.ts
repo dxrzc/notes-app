@@ -11,6 +11,10 @@ export class CategoriesService {
         private readonly categoriesRepository: Repository<CategoryEntity>,
     ) {}
 
+    async findByUser(userId: string): Promise<CategoryEntity[]> {
+        return this.categoriesRepository.find({ where: { createdBy: userId } });
+    }
+
     /**
      * @returns Only the categories that match the provided IDs and belong to the user.
      */
