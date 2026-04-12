@@ -13,16 +13,17 @@ services:
       VITE_API_BASE_URL: http://localhost:${SERVER_PORT:-3000}
     volumes:
       - ./frontend/src:/usr/src/app/src
-      - ./frontend/vite.config.ts:/usr/src/app/vite.config.ts    
+      - ./frontend/vite.config.ts:/usr/src/app/vite.config.ts
+    profiles: [frontend]
 
-  backend:   
+  backend:
     build:
       context: ./backend
       target: development
     pull_policy: never
-    depends_on:      
+    depends_on:
       migrate:
-        condition: service_completed_successfully        
+        condition: service_completed_successfully
     image: notes-app:dev
     ports:
       - ${SERVER_PORT:-3000}:3000
@@ -30,13 +31,14 @@ services:
       SERVER_PORT: ${SERVER_PORT:-3000}
       POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
     volumes:
-      - ./backend/src:/usr/src/app/src      
-      - ./backend/tsconfig.json:/usr/src/app/tsconfig.json      
+      - ./backend/src:/usr/src/app/src
+      - ./backend/tsconfig.json:/usr/src/app/tsconfig.json
     env_file:
       - path: backend/.env.defaults
         required: true
       - path: backend/.env.dev
-        required: false      
+        required: false
+    profiles: [backend]
 
   postgres:
     image: postgres:18.3-alpine3.23
@@ -53,6 +55,7 @@ services:
       retries: 5
       start_period: 30s
       timeout: 10s
+    profiles: [backend]
 
   migrate:
     image: notes-app:migrate
@@ -68,6 +71,7 @@ services:
         condition: service_healthy
     environment:
       POSTGRES_URI: postgresql://dev:secretpassword@postgres:5432/notes-app
+    profiles: [backend]
 
   revert-migrate:
     image: notes-app:migrate
