@@ -2,7 +2,8 @@
 
 A full-stack note-taking application with category tagging and filtering. Built with NestJS, React, TypeScript, and PostgreSQL.
 
-**Live Demo**: https://notes-frontend-production-406b.up.railway.app
+- **Live Demo (Frontend):** [https://notes-frontend-production-406b.up.railway.app](https://notes-frontend-production-406b.up.railway.app)
+- **API Documentation (Swagger):** [https://notes-backend-production-83ec.up.railway.app/api](https://notes-backend-production-83ec.up.railway.app/api)
 
 ## Test Credentials
 To evaluate the app without registering, you can use the following default account:
@@ -46,7 +47,7 @@ make dev
 
 This starts the full stack:
 - Frontend: http://localhost:5173
-- Backend: http://localhost:3000 | http://localhost:3000/api (Swagger docs)
+- Backend: http://localhost:3000
 
 ## CI/CD Pipeline
 
