@@ -6,5 +6,5 @@ export const configSchema = Joi.object<IConfigs, true>({
     POSTGRES_URI: Joi.string().required(),
     JWT_SECRET: Joi.string().required(),
     JWT_EXPIRATION: Joi.string().required(),
-    ORIGIN: Joi.string().uri().required(),
+    ORIGIN: Joi.string().required(),
 });
