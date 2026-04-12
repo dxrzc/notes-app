@@ -120,7 +120,7 @@ describe('GET /notes', () => {
                 .set('Authorization', `Bearer ${token}`)
                 .send({ name: testUtil.categorySeed.name });
             const categoryId = categoryResponse.body.id as string;
-            await testUtil.client
+            const noteResponse = await testUtil.client
                 .post(testUtil.endpoints.createNote)
                 .set('Authorization', `Bearer ${token}`)
                 .send({ ...testUtil.noteSeed.noteInput, categoryIds: [categoryId] });
@@ -134,6 +134,10 @@ describe('GET /notes', () => {
                 .set('Authorization', `Bearer ${token}`);
             expect(response.status).toBe(200);
             expect(response.body).toHaveLength(1);
+            expect(response.body[0]).toMatchObject({
+                id: noteResponse.body.id,
+                categories: [{ id: categoryId, name: categoryResponse.body.name }],
+            });
         });
     });
 
