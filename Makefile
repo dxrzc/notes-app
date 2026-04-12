@@ -1,3 +1,9 @@
+frontend\:dev:
+	docker compose up --attach frontend
+
+frontend\:dev\:build:
+	docker compose up --attach frontend	 --build
+
 backend\:dev:
 	docker compose up --attach migrate --attach backend
 
