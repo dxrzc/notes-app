@@ -34,22 +34,39 @@ export class NotesService {
         return await this.notesRepository.save(note);
     }
 
-    async findNotes(userId: string, filterNotesDto: FilterNotesDto): Promise<NoteEntity[]> {
-        const queryBuilder = this.notesRepository
+    async getIdsOfMatchedNotes(userId: string, filterNotesDto: FilterNotesDto): Promise<string[]> {
+        const idQuery = this.notesRepository
             .createQueryBuilder('note')
-            .leftJoinAndSelect('note.categories', 'cat')
+            .select('note.id')
             .where('note.createdBy = :userId', { userId });
+        // archived/unarchived filtering
         if (filterNotesDto.isArchived !== undefined) {
-            queryBuilder.andWhere('note.isArchived = :isArchived', {
+            idQuery.andWhere('note.isArchived = :isArchived', {
                 isArchived: filterNotesDto.isArchived,
             });
         }
+        // category filtering
         if (filterNotesDto.categoryId) {
-            queryBuilder.andWhere('cat.id = :categoryId', {
-                categoryId: filterNotesDto.categoryId,
-            });
+            idQuery
+                .innerJoin('note.categories', 'categoryFilter')
+                .andWhere('categoryFilter.id = :categoryId', {
+                    categoryId: filterNotesDto.categoryId,
+                });
         }
-        return await queryBuilder.getMany();
+        const matchedNotes = await idQuery.getMany();
+        if (matchedNotes.length === 0) return [];
+        const noteIds = matchedNotes.map((n) => n.id);
+        return noteIds;
+    }
+
+    async findNotes(userId: string, filterNotesDto: FilterNotesDto): Promise<NoteEntity[]> {
+        const noteIds = await this.getIdsOfMatchedNotes(userId, filterNotesDto);
+        return await this.notesRepository
+            .createQueryBuilder('note')
+            .leftJoinAndSelect('note.categories', 'category')
+            .whereInIds(noteIds)
+            .orderBy('note.createdAt', 'DESC')
+            .getMany();
     }
 
     async deleteNote(userId: string, noteId: string): Promise<void> {
