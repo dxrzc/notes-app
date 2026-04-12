@@ -37,6 +37,7 @@ export class NotesService {
     async findNotes(userId: string, filterNotesDto: FilterNotesDto): Promise<NoteEntity[]> {
         const queryBuilder = this.notesRepository
             .createQueryBuilder('note')
+            .leftJoinAndSelect('note.categories', 'cat')
             .where('note.createdBy = :userId', { userId });
         if (filterNotesDto.isArchived !== undefined) {
             queryBuilder.andWhere('note.isArchived = :isArchived', {
@@ -44,11 +45,9 @@ export class NotesService {
             });
         }
         if (filterNotesDto.categoryId) {
-            queryBuilder
-                .innerJoin('note.categories', 'category')
-                .andWhere('category.id = :categoryId', {
-                    categoryId: filterNotesDto.categoryId,
-                });
+            queryBuilder.andWhere('cat.id = :categoryId', {
+                categoryId: filterNotesDto.categoryId,
+            });
         }
         return await queryBuilder.getMany();
     }
@@ -88,6 +87,7 @@ export class NotesService {
     private async findUserNoteOrThrow(userId: string, noteId: string): Promise<NoteEntity> {
         const note = await this.notesRepository.findOne({
             where: { id: noteId, createdBy: userId },
+            relations: ['categories'],
         });
         if (!note) throw new NotFoundException(`Note with id ${noteId} not found`);
         return note;
