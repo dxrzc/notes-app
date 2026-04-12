@@ -26,8 +26,9 @@ COPY index.html ./
 COPY tsconfig.* ./
 COPY vite.config.ts ./
 ARG VITE_API_BASE_URL
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
-RUN npm run build
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+RUN echo "API URL: $VITE_API_BASE_URL"
+RUN echo "API URL: $VITE_API_BASE_URL" && npm run build
 
 FROM nginx:${NGINX_VERSION} AS production
 COPY --from=build /usr/src/app/dist /usr/share/nginx/html
